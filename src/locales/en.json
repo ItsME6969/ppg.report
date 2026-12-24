@@ -44,5 +44,12 @@
   "Dewpt": "Dewpt",
   "Relative humidity acronym": "RH",
   "Extended Forecast": "Extended Forecast",
-  "Metadata": "Metadata"
+  "Metadata": "Metadata",
+  "Weather model": "Weather model",
+  "Weather model tip": "Select the Open-Meteo model used for winds aloft and fallback forecasts. Best match automatically combines suitable models.",
+  "best_match": "Best match",
+  "ecmwf_ifs025": "ECMWF IFS",
+  "ncep_gfs_seamless": "NOAA GFS",
+  "ncep_hrrr_conus": "NOAA HRRR",
+  "ncep_rrfs_conus": "NOAA RRFS"
 }

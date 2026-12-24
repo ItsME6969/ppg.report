@@ -1,0 +1,11 @@
+services:
+  ppg:
+    image: ghcr.io/itsme6969/ppg.report:latest
+    pull_policy: always
+    container_name: ppg-report
+    restart: unless-stopped
+    ports:
+      - "${PPG_PORT:-18765}:80"
+    environment:
+      TIMEZONEDB_API_KEY: "${TIMEZONEDB_API_KEY:-}"
+      GOOGLE_ELEVATION_API_KEY: "${GOOGLE_ELEVATION_API_KEY:-}"

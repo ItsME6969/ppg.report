@@ -3,6 +3,7 @@ import { WindsAloftAltitude, WindsAloftReport } from "../models/WindsAloft";
 import { notEmpty } from "../helpers/array";
 import { zipObject } from "es-toolkit";
 import * as velitherm from "velitherm";
+import { WeatherModel } from "../features/rap/extra/settings/settingEnums";
 
 const FORECAST_DAYS = 7;
 const FORECAST_DAYS_WINDS_ALOFT = 2;
@@ -92,6 +93,7 @@ interface OpenMeteoWeatherHour {
 export async function getWeather(
   latitude: number,
   longitude: number,
+  model: WeatherModel = WeatherModel.BestMatch,
 ): Promise<OpenMeteoWeather> {
   return convertOpenMeteoToWeather(
     (
@@ -99,6 +101,7 @@ export async function getWeather(
         params: {
           latitude,
           longitude,
+          ...(model === WeatherModel.BestMatch ? {} : { models: model }),
           forecast_days: FORECAST_DAYS,
           timeformat: "unixtime",
           hourly: generateWeatherParams().join(","),
@@ -111,11 +114,12 @@ export async function getWeather(
 export async function getWindsAloft(
   latitude: number,
   longitude: number,
+  model: WeatherModel = WeatherModel.BestMatch,
 ): Promise<{
   windsAloft: WindsAloftReport;
   elevationInM: number;
 }> {
-  const response = await getOpenMeteoWindsAloft(latitude, longitude);
+  const response = await getOpenMeteoWindsAloft(latitude, longitude, model);
   const windsAloft = convertOpenMeteoToWindsAloft(response);
 
   return {
@@ -147,12 +151,14 @@ function convertOpenMeteoToWeather(
 async function getOpenMeteoWindsAloft(
   latitude: number,
   longitude: number,
+  model: WeatherModel,
 ): Promise<OpenMeteoResponse<HourlyPressureParams | HourlyWeatherParams>> {
   return (
     await axios.get("/api/openmeteo/forecast", {
       params: {
         latitude,
         longitude,
+        ...(model === WeatherModel.BestMatch ? {} : { models: model }),
         forecast_days: FORECAST_DAYS_WINDS_ALOFT,
         timeformat: "unixtime",
         hourly: generateWindsAloftParams().join(","),

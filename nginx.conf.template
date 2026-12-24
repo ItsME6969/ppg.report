@@ -1,0 +1,78 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    proxy_set_header User-Agent "PPG.report self-hosted";
+
+    location = /api/position/search {
+        proxy_pass https://nominatim.openstreetmap.org/search;
+        proxy_ssl_server_name on;
+        proxy_set_header Host nominatim.openstreetmap.org;
+    }
+
+    location = /api/position/reverse {
+        proxy_pass https://nominatim.openstreetmap.org/reverse.php;
+        proxy_ssl_server_name on;
+        proxy_set_header Host nominatim.openstreetmap.org;
+    }
+
+    location /api/openmeteo/ {
+        rewrite ^/api/openmeteo/(.*)$ /v1/$1 break;
+        proxy_pass https://api.open-meteo.com;
+        proxy_ssl_server_name on;
+        proxy_set_header Host api.open-meteo.com;
+    }
+
+    location = /api/timezone {
+        proxy_pass http://api.timezonedb.com/v2.1/get-time-zone?key=${TIMEZONEDB_API_KEY}&$args;
+        proxy_set_header Host api.timezonedb.com;
+    }
+
+    location = /api/aviationweather {
+        proxy_pass https://www.aviationweather.gov/api/data/taf;
+        proxy_ssl_server_name on;
+        proxy_set_header Host www.aviationweather.gov;
+    }
+
+    location /api/weather/ {
+        rewrite ^/api/weather/(.*)$ /$1 break;
+        proxy_pass https://api.weather.gov;
+        proxy_ssl_server_name on;
+        proxy_set_header Host api.weather.gov;
+    }
+
+    location = /api/pqs {
+        proxy_pass https://epqs.nationalmap.gov/v1/json;
+        proxy_ssl_server_name on;
+        proxy_set_header Host epqs.nationalmap.gov;
+    }
+
+    location = /api/googleelevation {
+        proxy_pass https://maps.googleapis.com/maps/api/elevation/json?key=${GOOGLE_ELEVATION_API_KEY}&$args;
+        proxy_ssl_server_name on;
+        proxy_set_header Host maps.googleapis.com;
+    }
+
+    location = /api/tfr {
+        proxy_pass https://ppg.report/api/tfr;
+        proxy_ssl_server_name on;
+        proxy_set_header Host ppg.report;
+    }
+
+    location = /api/aviationalerts {
+        proxy_pass https://ppg.report/api/aviationalerts;
+        proxy_ssl_server_name on;
+        proxy_set_header Host ppg.report;
+    }
+
+    location /api/ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

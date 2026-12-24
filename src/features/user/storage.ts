@@ -11,6 +11,7 @@ import {
   SpeedUnit,
   AltitudeLevels,
   OnOff,
+  WeatherModel,
 } from "../../features/rap/extra/settings/settingEnums";
 import {
   DEFAULT_DISTANCE_UNIT,
@@ -45,6 +46,7 @@ import {
   G_AIRMET_READ_STORAGE_KEY,
   LANGUAGE_STORAGE_KEY,
   ADVANCED_STORAGE_KEY,
+  WEATHER_MODEL_STORAGE_KEY,
   MAX_LOCATIONS,
   MAX_DISTANCE_MATCH,
 } from "./constants";
@@ -385,4 +387,20 @@ export function getAdvanced(): OnOff {
 
 export function setAdvanced(advanced: OnOff): void {
   localStorage.setItem(ADVANCED_STORAGE_KEY, advanced);
+}
+
+export function getWeatherModel(): WeatherModel {
+  const savedValue = localStorage.getItem(WEATHER_MODEL_STORAGE_KEY);
+
+  if (
+    savedValue &&
+    Object.values(WeatherModel).includes(savedValue as WeatherModel)
+  )
+    return savedValue as WeatherModel;
+
+  return WeatherModel.BestMatch;
+}
+
+export function setWeatherModel(weatherModel: WeatherModel): void {
+  localStorage.setItem(WEATHER_MODEL_STORAGE_KEY, weatherModel);
 }

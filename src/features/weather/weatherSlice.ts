@@ -558,6 +558,7 @@ export const {
 export const getWeather =
   (lat: number, lon: number) =>
   async (dispatch: AppDispatch, getState: () => RootState) => {
+    const weatherModel = getState().user.weatherModel;
     dispatch(updateCoordinates({ lat, lon }));
     dispatch(windsAloftLoading());
 
@@ -582,8 +583,8 @@ export const getWeather =
 
       try {
         [{ windsAloft, elevationInM }, weather] = await Promise.all([
-          openMeteo.getWindsAloft(lat, lon),
-          openMeteo.getWeather(lat, lon),
+          openMeteo.getWindsAloft(lat, lon, weatherModel),
+          openMeteo.getWeather(lat, lon, weatherModel),
         ]);
       } catch (error) {
         if (!isStale()) {
@@ -628,7 +629,11 @@ export const getWeather =
       | undefined
     > {
       try {
-        const { windsAloft } = await openMeteo.getWindsAloft(lat, lon);
+        const { windsAloft } = await openMeteo.getWindsAloft(
+          lat,
+          lon,
+          weatherModel,
+        );
 
         if (isStale()) return;
 
@@ -694,7 +699,7 @@ export const getWeather =
         // Likely Mexico or Canada
         // We still need the timezone, so try to fall back anyways
 
-        const weather = await openMeteo.getWeather(lat, lon);
+        const weather = await openMeteo.getWeather(lat, lon, weatherModel);
 
         if (isStale()) return;
 

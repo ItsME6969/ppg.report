@@ -16,6 +16,7 @@ import {
   TimeFormat,
   SpeedUnit,
   AltitudeLevels,
+  WeatherModel,
 } from "../rap/extra/settings/settingEnums";
 
 interface UserState {
@@ -33,6 +34,7 @@ interface UserState {
   gAirmetRead: OnOff;
   language: Languages;
   advanced: OnOff;
+  weatherModel: WeatherModel;
 }
 
 // Define the initial state using that type
@@ -53,6 +55,7 @@ const initialState: UserState = {
   gAirmetRead: storage.getGAirmetRead(),
   language: storage.getLanguage(),
   advanced: storage.getAdvanced(),
+  weatherModel: storage.getWeatherModel(),
 };
 
 /**
@@ -111,6 +114,9 @@ export const userReducer = createSlice({
     updateAdvanced(state, action: PayloadAction<OnOff>) {
       state.advanced = action.payload;
     },
+    updateWeatherModel(state, action: PayloadAction<WeatherModel>) {
+      state.weatherModel = action.payload;
+    },
   },
 });
 
@@ -122,6 +128,7 @@ export const {
   setSwipeInertia,
   setGAirmetRead,
   updateAdvanced,
+  updateWeatherModel,
 } = userReducer.actions;
 
 export const toggleAltitude =
@@ -217,6 +224,12 @@ export const setAdvanced =
     dispatch(userReducer.actions.updateAdvanced(advanced));
 
     storage.setAdvanced(advanced);
+  };
+
+export const setWeatherModel =
+  (weatherModel: WeatherModel) => async (dispatch: AppDispatch) => {
+    dispatch(updateWeatherModel(weatherModel));
+    storage.setWeatherModel(weatherModel);
   };
 
 export default userReducer.reducer;

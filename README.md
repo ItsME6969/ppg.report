@@ -41,6 +41,38 @@ It correctly bundles React in production mode and optimizes the build for the be
 The build is minified and the filenames include the hashes.\
 Your app is ready to be deployed!
 
+## Docker
+
+The repository includes a self-contained production image. It serves the built
+frontend with Nginx and proxies API requests directly to the upstream providers;
+it does not depend on `ppg.report`.
+
+Build and run locally:
+
+```sh
+docker build -t ppg.report .
+docker run --rm -p 8080:80 ppg.report
+```
+
+GitHub Actions publishes the image to:
+
+```text
+ghcr.io/itsme6969/ppg.report:latest
+```
+
+Run the published image with Compose:
+
+```sh
+docker compose up -d
+```
+
+The app will be available at `http://localhost:18765`. Set `PPG_PORT` to use a
+different host port.
+
+`TIMEZONEDB_API_KEY` and `GOOGLE_ELEVATION_API_KEY` may be supplied at runtime
+for those optional providers. TFR and aviation-alert data require their own
+self-hosted services and are unavailable unless those routes are added.
+
 ## Deploying
 
 Using a reverse proxy such as Nginx, configure the following:

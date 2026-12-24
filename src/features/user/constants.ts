@@ -13,5 +13,6 @@ export const SWIPE_INERTIA_STORAGE_KEY = "swipe-inertia";
 export const G_AIRMET_READ_STORAGE_KEY = "g-airmet-read";
 export const LANGUAGE_STORAGE_KEY = "user-language";
 export const ADVANCED_STORAGE_KEY = "advanced-mode";
+export const WEATHER_MODEL_STORAGE_KEY = "weather-model";
 export const MAX_LOCATIONS = 5;
 export const MAX_DISTANCE_MATCH = 1000; // meters

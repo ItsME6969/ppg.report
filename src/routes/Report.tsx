@@ -40,6 +40,7 @@ function ValidParamsReport({ lat, lon }: ValidParamsReportProps) {
     (state) => state.weather.elevationLoading,
   );
   const elevation = useAppSelector((state) => state.weather.elevation);
+  const weatherModel = useAppSelector((state) => state.user.weatherModel);
 
   useEffect(() => {
     if (!isLatLonTrimmed(lat, lon)) return;
@@ -51,7 +52,7 @@ function ValidParamsReport({ lat, lon }: ValidParamsReportProps) {
       dispatch(clearWeather());
       dispatch(clearFaa());
     };
-  }, [dispatch, lat, lon]);
+  }, [dispatch, lat, lon, weatherModel]);
 
   const connectionError = (
     <Error

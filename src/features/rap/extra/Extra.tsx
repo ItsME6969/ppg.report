@@ -13,7 +13,7 @@ import { outputP3ColorFromRGB } from "../../../helpers/colors";
 import { faSearch } from "@fortawesome/pro-regular-svg-icons";
 import BottomSheet from "../../../bottomSheet/BottomSheet";
 import Discussion from "./discussion/Discussion";
-import { useAppSelector } from "../../../hooks";
+import { useAppDispatch, useAppSelector } from "../../../hooks";
 import Settings from "./settings/Settings";
 import Loading from "../../../shared/Loading";
 import InstallPrompt from "../../install/InstallPrompt";
@@ -21,6 +21,8 @@ import { isAfter } from "date-fns";
 import Spinner from "../../../shared/Spinner";
 import { useTranslation } from "react-i18next";
 import Outlook from "../../outlook/Outlook";
+import { setWeatherModel } from "../../user/userSlice";
+import { WeatherModel } from "./settings/settingEnums";
 
 const ReportMetadata = lazy(() => import("./reportMetadata/ReportMetadata"));
 
@@ -49,8 +51,56 @@ const Line = styled.div`
   }
 `;
 
+const ModelControl = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-size: 0.85rem;
+`;
+
+const ModelLabel = styled.div`
+  color: white;
+  text-align: left;
+`;
+
+const ModelOptions = styled.div`
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const ModelOption = styled.button<{ selected: boolean }>`
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: ${({ selected }) => (selected ? "#00ff00" : "var(--text)")};
+  font: inherit;
+  cursor: pointer;
+
+  ${({ selected }) =>
+    selected &&
+    `
+      border-color: #00ff00;
+      background: rgba(0, 255, 0, 0.1);
+    `}
+`;
+
 export default function Extra() {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const weatherModel = useAppSelector((state) => state.user.weatherModel);
   const weather = useAppSelector((state) => state.weather.weather);
   const discussionLastViewed = useAppSelector(
     (state) => state.weather.discussionLastViewed,
@@ -71,9 +121,35 @@ export default function Extra() {
       ? `${weather.properties.gridId} `
       : "";
 
+  const modelOptions: [WeatherModel, string][] = [
+    [WeatherModel.BestMatch, "Best"],
+    [WeatherModel.IFS, "IFS"],
+    [WeatherModel.GFS, "GFS"],
+    [WeatherModel.HRRR, "HRRR"],
+    [WeatherModel.RRFS, "RRFS"],
+  ];
+
   return (
     <Container>
       <InstallPrompt />
+
+      <ModelControl>
+        <ModelLabel>{t("Weather model")}</ModelLabel>
+        <ModelOptions role="group" aria-label={t("Weather model")}>
+          {modelOptions.map(([model, shortLabel]) => (
+            <ModelOption
+              key={model}
+              type="button"
+              selected={weatherModel === model}
+              aria-pressed={weatherModel === model}
+              title={t(model)}
+              onClick={() => dispatch(setWeatherModel(model))}
+            >
+              {shortLabel}
+            </ModelOption>
+          ))}
+        </ModelOptions>
+      </ModelControl>
 
       <BottomSheet
         openButton={

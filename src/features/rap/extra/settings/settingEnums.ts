@@ -41,3 +41,11 @@ export enum TimeFormat {
   TwentyFour = "24-hour",
   Twelve = "12-hour",
 }
+
+export enum WeatherModel {
+  BestMatch = "best_match",
+  IFS = "ecmwf_ifs025",
+  GFS = "ncep_gfs_seamless",
+  HRRR = "ncep_hrrr_conus",
+  RRFS = "ncep_rrfs_conus",
+}
